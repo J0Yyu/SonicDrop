@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SonicDrop — Free YouTube to MP3 Desktop App for Windows</title>
+  <meta name="description" content="Download SonicDrop for Windows — studio-grade YouTube to MP3 converter with 320 kbps audio, trimmer, -14 LUFS normalization, 1:1 album art, ID3v2.3 tags, and playlist queue." />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('sonicdrop-web-theme');
+        document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+        if (localStorage.getItem('sonicdrop-web-lang') === 'ar') {
+          document.documentElement.lang = 'ar';
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root, [data-theme="dark"] {
+      --bg: #0c0d11;
+      --surface: #14161d;
+      --surface-2: #1b1e27;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f3f4f6;
+      --muted: #969eae;
+      --dim: #6c7484;
+      --accent: #ff4f38;
+      --accent-hover: #ff6752;
+      --accent-soft: rgba(255, 79, 56, 0.14);
+      --green: #26d67f;
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+    [data-theme="light"] {
+      --bg: #f5f6fa;
+      --surface: #ffffff;
+      --surface-2: #f1f3f8;
+      --border: rgba(15, 23, 42, 0.09);
+      --border-strong: rgba(15, 23, 42, 0.17);
+      --text: #11131a;
+      --muted: #515a6e;
+      --dim: #7b8498;
+      --accent: #f0442e;
+      --accent-hover: #dc3621;
+      --accent-soft: rgba(240, 68, 46, 0.09);
+      --green: #0f9d58;
+      --shadow: 0 18px 44px rgba(15, 23, 42, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', 'IBM Plex Sans Arabic', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    html[lang="ar"] body { font-family: 'IBM Plex Sans Arabic', 'Inter', sans-serif; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .glow {
+      position: fixed;
+      top: -240px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 960px;
+      height: 500px;
+      background: radial-gradient(ellipse at center, rgba(255, 79, 56, 0.18), transparent 68%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(14px);
+      background: color-mix(in srgb, var(--bg) 82%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 14px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; color: var(--text); }
+    .mark {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(145deg, var(--accent), #d93520);
+      color: #fff; display: grid; place-items: center;
+      box-shadow: 0 6px 18px rgba(255, 79, 56, 0.34);
+    }
+    .brand-name { font-weight: 700; font-size: 1.06rem; letter-spacing: -0.02em; }
+    .brand-tag {
+      font-size: 0.66rem; font-weight: 600; letter-spacing: 0.08em;
+      color: var(--muted); padding: 2px 7px; border-radius: 5px;
+      border: 1px solid var(--border); background: var(--surface);
+    }
+    .controls { display: inline-flex; align-items: center; gap: 8px; }
+    .lang-switch {
+      display: inline-flex; padding: 3px; border-radius: 10px;
+      background: var(--surface); border: 1px solid var(--border);
+    }
+    .lang-btn {
+      border: none; background: transparent; color: var(--muted);
+      font-family: inherit; font-size: 0.78rem; font-weight: 600;
+      padding: 5px 10px; border-radius: 7px; cursor: pointer;
+    }
+    .lang-btn.active { background: var(--surface-2); color: var(--text); }
+    [data-theme="light"] .lang-btn.active { background: var(--text); color: #fff; }
+    .theme-btn {
+      width: 36px; height: 36px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--muted); display: grid; place-items: center; cursor: pointer;
+    }
+    main {
+      position: relative; z-index: 1;
+      max-width: 1000px; margin: 0 auto; padding: 64px 22px 80px;
+    }
+    .hero { text-align: center; max-width: 720px; margin: 0 auto 56px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 0.78rem; font-weight: 600; color: var(--accent);
+      background: var(--accent-soft); border: 1px solid rgba(255, 79, 56, 0.32);
+      padding: 5px 13px; border-radius: 999px; margin-bottom: 20px;
+    }
+    h1 {
+      margin: 0 0 16px;
+      font-size: clamp(2.1rem, 5vw, 3.25rem);
+      font-weight: 800; letter-spacing: -0.03em; line-height: 1.12;
+    }
+    html[lang="ar"] h1 { letter-spacing: 0; line-height: 1.25; }
+    .sub { margin: 0 auto 32px; font-size: 1.06rem; color: var(--muted); max-width: 600px; }
+    .cta-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 16px; }
+    .btn-primary, .btn-secondary {
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      padding: 15px 26px; border-radius: 12px; font-weight: 600; font-size: 0.98rem;
+      text-decoration: none; transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .btn-primary {
+      background: var(--accent); color: #fff;
+      box-shadow: 0 10px 28px rgba(255, 79, 56, 0.35);
+    }
+    .btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); }
+    .btn-secondary {
+      background: var(--surface); color: var(--text);
+      border: 1px solid var(--border-strong);
+    }
+    .btn-secondary:hover { background: var(--surface-2); transform: translateY(-1px); }
+    .meta-note { font-size: 0.82rem; color: var(--dim); }
+    .grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 44px;
+    }
+    .feature {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 22px; box-shadow: var(--shadow);
+    }
+    .feature h3 { margin: 0 0 8px; font-size: 1rem; font-weight: 650; }
+    .feature p { margin: 0; font-size: 0.88rem; color: var(--muted); }
+    .note-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px 22px; font-size: 0.87rem; color: var(--muted);
+      max-width: 760px; margin: 0 auto;
+    }
+    .note-card strong { color: var(--text); }
+    footer {
+      text-align: center; padding: 24px 20px 36px; font-size: 0.82rem; color: var(--dim);
+      border-top: 1px solid var(--border);
+    }
+    @media (max-width: 780px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="glow" aria-hidden="true"></div>
+
+  <header>
+    <div class="nav">
+      <a href="#" class="brand">
+        <span class="mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <rect x="2" y="9" width="3" height="6" rx="1.5" fill="currentColor" opacity="0.7" />
+            <rect x="7" y="5" width="3" height="14" rx="1.5" fill="currentColor" />
+            <rect x="12" y="2" width="3" height="20" rx="1.5" fill="currentColor" />
+            <rect x="17" y="6" width="3" height="12" rx="1.5" fill="currentColor" opacity="0.85" />
+          </svg>
+        </span>
+        <span class="brand-name" dir="ltr">SonicDrop</span>
+        <span class="brand-tag" data-i18n="brandTag">MP3 CONVERTER</span>
+      </a>
+
+      <div class="controls">
+        <div class="lang-switch">
+          <button type="button" id="lang-en" class="lang-btn active">EN</button>
+          <button type="button" id="lang-ar" class="lang-btn">عربي</button>
+        </div>
+        <button type="button" id="theme-btn" class="theme-btn" aria-label="Toggle theme">◐</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <span class="pill mono">v2.0.0 · Windows 10 / 11 (64-bit) · ~2.2 MB</span>
+      <h1 data-i18n="heroTitle" dir="auto">Studio-grade YouTube to MP3 converter for Windows.</h1>
+      <p class="sub" data-i18n="heroSub" dir="auto">
+        All-in-one desktop app with 320 kbps MP3 encoding, audio trimming, -14 LUFS loudness normalization, 1:1 album cover art, ID3v2.3 tags, and playlist queue. Zero extra setup required.
+      </p>
+
+      <div class="cta-row">
+        <a id="dl-setup" class="btn-primary" href="https://github.com/J0Yyu/sonicdrop/releases/latest/download/SonicDrop-Setup-2.0.0.exe">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span data-i18n="btnSetup">Download Installer (.exe)</span>
+        </a>
+        <a id="dl-portable" class="btn-secondary" href="https://github.com/J0Yyu/sonicdrop/releases/latest/download/SonicDrop-Portable-2.0.0.exe">
+          <span data-i18n="btnPortable">Download Portable (.exe)</span>
+        </a>
+      </div>
+      <div class="meta-note" data-i18n="metaNote" dir="auto">Everything bundled inside — no Python, Node.js, or FFmpeg install needed.</div>
+    </section>
+
+    <section class="grid">
+      <article class="feature">
+        <h3 data-i18n="f1t" dir="auto">Up to 320 kbps MP3</h3>
+        <p data-i18n="f1d" dir="auto">Pick 128, 192, 256, or 320 kbps with live estimated file size and an instant in-app audio preview player.</p>
+      </article>
+      <article class="feature">
+        <h3 data-i18n="f2t" dir="auto">Audio Trimmer &amp; Smooth Fades</h3>
+        <p data-i18n="f2d" dir="auto">Trim long intros or outros with Start/End sliders and add smooth 2-second fade-in and fade-out transitions.</p>
+      </article>
+      <article class="feature">
+        <h3 data-i18n="f3t" dir="auto">Loudness Normalization (-14 LUFS)</h3>
+        <p data-i18n="f3d" dir="auto">Balance quiet and loud videos automatically so every MP3 plays at the same clean volume in cars and headphones.</p>
+      </article>
+      <article class="feature">
+        <h3 data-i18n="f4t" dir="auto">1:1 Album Art &amp; ID3v2.3 Tags</h3>
+        <p data-i18n="f4d" dir="auto">Auto-crops thumbnails to a crisp 1:1 square or lets you pick your own cover image, with universal Windows/macOS/phone tags.</p>
+      </article>
+      <article class="feature">
+        <h3 data-i18n="f5t" dir="auto">Playlists &amp; Multi-Link Queue</h3>
+        <p data-i18n="f5d" dir="auto">Paste a full playlist or multiple links at once, pick the tracks you want, and convert them straight to your save folder.</p>
+      </article>
+      <article class="feature">
+        <h3 data-i18n="f6t" dir="auto">English &amp; Arabic · Dark &amp; Light</h3>
+        <p data-i18n="f6d" dir="auto">Instant bilingual interface with zero layout jump, persistent history, custom save folder, and one-click Show in Folder.</p>
+      </article>
+    </section>
+
+    <section class="note-card" dir="auto">
+      <strong data-i18n="smartTitle">Windows SmartScreen tip:</strong>
+      <span data-i18n="smartBody">Because SonicDrop is a free indie app without a paid EV code-signing certificate, Windows may show "Windows protected your PC" on first launch. Click <strong>More info</strong> → <strong>Run anyway</strong> to install or run it.</span>
+    </section>
+  </main>
+
+  <footer>SonicDrop · v2.0.0</footer>
+
+  <script>
+    // After uploading your .exe files to GitHub Releases, replace this URL with:
+    // "https://github.com/YOUR_USERNAME/YOUR_REPO/releases/latest/download"
+    const RELEASE_BASE_URL = "https://github.com/J0Yyu/sonicdrop/releases/latest/download";
+
+    if (RELEASE_BASE_URL) {
+      const base = RELEASE_BASE_URL.replace(/\/+$/, "");
+      document.getElementById("dl-setup").href = base + "/SonicDrop-Setup-2.0.0.exe";
+      document.getElementById("dl-portable").href = base + "/SonicDrop-Portable-2.0.0.exe";
+    }
+
+    const COPY = {
+      en: {
+        brandTag: "MP3 CONVERTER",
+        heroTitle: "Studio-grade YouTube to MP3 converter for Windows.",
+        heroSub: "All-in-one desktop app with 320 kbps MP3 encoding, audio trimming, -14 LUFS loudness normalization, 1:1 album cover art, ID3v2.3 tags, and playlist queue. Zero extra setup required.",
+        btnSetup: "Download Installer (.exe)",
+        btnPortable: "Download Portable (.exe)",
+        metaNote: "Everything bundled inside — no Python, Node.js, or FFmpeg install needed.",
+        f1t: "Up to 320 kbps MP3",
+        f1d: "Pick 128, 192, 256, or 320 kbps with live estimated file size and an instant in-app audio preview player.",
+        f2t: "Audio Trimmer & Smooth Fades",
+        f2d: "Trim long intros or outros with Start/End sliders and add smooth 2-second fade-in and fade-out transitions.",
+        f3t: "Loudness Normalization (-14 LUFS)",
+        f3d: "Balance quiet and loud videos automatically so every MP3 plays at the same clean volume in cars and headphones.",
+        f4t: "1:1 Album Art & ID3v2.3 Tags",
+        f4d: "Auto-crops thumbnails to a crisp 1:1 square or lets you pick your own cover image, with universal Windows/macOS/phone tags.",
+        f5t: "Playlists & Multi-Link Queue",
+        f5d: "Paste a full playlist or multiple links at once, pick the tracks you want, and convert them straight to your save folder.",
+        f6t: "English & Arabic · Dark & Light",
+        f6d: "Instant bilingual interface with zero layout jump, persistent history, custom save folder, and one-click Show in Folder.",
+        smartTitle: "Windows SmartScreen tip:",
+        smartBody: "Because SonicDrop is a free indie app without a paid EV code-signing certificate, Windows may show \"Windows protected your PC\" on first launch. Click More info → Run anyway to install or run it."
+      },
+      ar: {
+        brandTag: "محوّل MP3",
+        heroTitle: "محوّل يوتيوب إلى MP3 بجودة استوديو لنظام ويندوز.",
+        heroSub: "تطبيق سطح مكتب متكامل بدقة تصل إلى 320 kbps مع قص الصوت، موازنة مستوى الصوت -14 LUFS، غلاف ألبوم مربع 1:1، وسوم ID3v2.3، وقوائم التشغيل. يعمل مباشرة بدون أي تثبيتات إضافية.",
+        btnSetup: "تنزيل برنامج التثبيت (.exe)",
+        btnPortable: "تنزيل النسخة المحمولة (.exe)",
+        metaNote: "كل الأدوات مدمجة بالداخل — لا حاجة لتثبيت Python أو Node.js أو FFmpeg.",
+        f1t: "جودة تصل إلى 320 kbps",
+        f1d: "اختر 128 أو 192 أو 256 أو 320 kbps مع حساب الحجم التقريبي ومشغّل معاينة مدمج.",
+        f2t: "قص الصوت وتلاشي ناعم",
+        f2d: "اقطع المقدمات أو النهايات الطويلة بسهولة وأضف تدرّجاً ناعماً لمدة ثانيتين للبداية والنهاية.",
+        f3t: "موازنة الصوت (-14 LUFS)",
+        f3d: "توحيد مستوى الصوت تلقائياً لتعمل جميع المقاطع بنفس الوضوح في السيارة أو السماعات.",
+        f4t: "غلاف مربع 1:1 ووسوم ID3v2.3",
+        f4d: "قص تلقائي لصورة الألبوم كمربع 1:1 أو اختيار صورة خاصة بك مع وسوم متوافقة مع جميع الأجهزة.",
+        f5t: "قوائم التشغيل والتحويل الدفعي",
+        f5d: "الصق قائمة تشغيل كاملة أو عدة روابط دفعة واحدة واختر المقاطع لحفظها مباشرة في مجلدك.",
+        f6t: "عربي وإنجليزي · داكن وفاتح",
+        f6d: "تبديل فوري للغة بدون تحرك الواجهة، مع سجل دائم واختيار مجلد الحفظ وفتح الملف بنقرة واحدة.",
+        smartTitle: "ملاحظة Windows SmartScreen:",
+        smartBody: "لأن التطبيق مستقل ومجاني بدون شهادة توقيع مدفوعة، قد يعرض ويندوز رسالة حماية عند أول تشغيل. اضغط More info ثم Run anyway للمتابعة."
+      }
+    };
+
+    const langEn = document.getElementById("lang-en");
+    const langAr = document.getElementById("lang-ar");
+    function setLang(l) {
+      document.documentElement.lang = l;
+      localStorage.setItem("sonicdrop-web-lang", l);
+      langEn.classList.toggle("active", l === "en");
+      langAr.classList.toggle("active", l === "ar");
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const k = el.getAttribute("data-i18n");
+        if (COPY[l][k]) el.textContent = COPY[l][k];
+      });
+    }
+    langEn.addEventListener("click", () => setLang("en"));
+    langAr.addEventListener("click", () => setLang("ar"));
+    setLang(document.documentElement.lang === "ar" ? "ar" : "en");
+
+    document.getElementById("theme-btn").addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("sonicdrop-web-theme", next);
+    });
+  </script>
+</body>
+</html>
